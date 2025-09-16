@@ -1,0 +1,87 @@
+# 🧠 Project: Self‑Hosted AI Wellness Assistant (Lobe Chat)
+
+## Overview
+Build a **self‑hosted, privacy‑focused AI assistant** on top of Lobe Chat that supports daily wellness check‑ins. Prioritize the existing LobeChat extension ecosystem (Plugins / MCP) to avoid custom code. The assistant acts like a gentle life coach — logging mood scores, journaling reflections, and remembering previous check‑ins — while reusing off‑the‑shelf plugins wherever possible.
+
+This project will be delivered in **4 milestones**, with a **check‑in requested after each milestone is complete**.
+
+---
+
+## ✅ Base Framework
+
+- Framework: **Lobe Chat** (MIT Licensed)
+- Runtime/tooling: **pnpm** (monorepo), **bun** to run scripts
+- Deployment: **Docker / Docker Compose** (supports Ollama, OpenAI, Claude, etc.)
+- Persona: “Encouraging wellness coach”
+- Storage (plugin‑first):
+  - Option A (local‑first): MCP Filesystem server over Streamable HTTP to read/write local `.json`/`.md` in a bounded folder
+  - Option B (quickest): Use an existing plugin like “Access Google Sheets” to append mood rows (trade‑off: not purely local)
+- Memory: Reference past sessions and recent mood logs via plugin lookups
+- UI: Lobe Chat web interface (Next.js, Ant Design, @lobehub/ui)
+
+---
+
+## 🧱 Milestones
+
+### 🥇 Milestone 1: Setup & Choose Plugin Path
+- [ ] Create feature branch `username/feat/wellness-checkin` (git rebase workflow; gitmoji commits)
+- [ ] Configure model provider in `.env.local` (or Docker): API keys, provider, model; run `bun run dev` to verify UI
+- [ ] Configure wellness persona via `SYSTEM_AGENT` pre‑prompt (encourage mood check‑ins and plugin usage)
+- [ ] Decide storage approach:
+  - Option A: Install an HTTP‑based MCP Filesystem server that supports Streamable HTTP; add it via “Add MCP Plugin” in settings; restrict to a dedicated folder like `/data/wellness`
+  - Option B: Install “Access Google Sheets” from Plugin Store; prepare a sheet with headers: `date,score,note`
+- [ ] Verify assistant can call the selected plugin end‑to‑end (list tools; run a trivial read/write)
+
+🛑 **Check-in here before continuing.**
+
+---
+
+### 🥈 Milestone 2: Daily Mood Check‑in (Plugin‑First)
+- [ ] On first user message each day, the assistant asks: "How are you feeling today (1–10)? Any short note?"
+- [ ] Plugin action to save entry:
+  - Option A (MCP Filesystem): write `mood/YYYY‑MM‑DD.md` or append JSON to `mood/log.jsonl`
+  - Option B (Google Sheets): append a row with `date, score, note`
+- [ ] Gating without code: assistant checks today’s record via plugin (exists? then skip prompt)
+- [ ] Keep a simple convention so the assistant can reliably query yesterday’s entry (file path or sheet filter)
+- [ ] Minimal settings: use persona text to control behavior; avoid UI changes for speed
+
+🛑 **Check-in here before continuing.**
+
+---
+
+### 🥉 Milestone 3: Memory & Reflective Prompts
+- [ ] Use plugin to fetch yesterday’s entry and reference it: "Yesterday you rated 6. Any changes today?"
+- [ ] Compute a lightweight 3‑day trend (moving average) by reading the last N entries via plugin (default N=3); summarize briefly in follow‑ups
+- [ ] Keep configuration in persona text (no UI changes); document how to toggle wording/behavior
+
+🛑 **Check-in here before continuing.**
+
+---
+
+### 🏁 Milestone 4: Extensibility & Docs
+- [ ] Export:
+  - Option A: assistant generates `.csv` by reading mood folder and writing `mood/export.csv` via plugin
+  - Option B: export directly from Google Sheets UI or via plugin
+- [ ] Weekly recap: add a simple assistant command that aggregates last 7 entries via plugin and summarizes
+- [ ] Docs: short HOWTO describing chosen plugin path, folder/sheet conventions, and how to switch between A/B
+- [ ] Docker Compose: if using MCP Filesystem, include a volume‑mounted data dir and the MCP server container
+
+🛑 **Final check-in and wrap-up.**
+
+---
+
+## 🧩 Bonus (Stretch)
+- Trend graph of past mood scores (rendered from exported CSV or computed in‑chat)
+- Optional reminder channel (e.g., Telegram or email)
+
+---
+
+## ✅ Quality Checklist (ongoing)
+- No core code changes unless unavoidable; rely on plugins/MCP
+- Keep persona prompt clear, deterministic, and aligned with plugin capabilities
+- For local‑first: restrict MCP Filesystem to a volume‑mounted folder; document paths
+- For quick path: verify the Google Sheets plugin flow end‑to‑end with a sample sheet
+- If any repo changes become necessary, follow strict TS and i18n conventions
+
+## 🚀 Summary
+The assistant is **plugin‑first**, fast to ship, and aligned with Lobe Chat’s extension ecosystem. Default to local‑first via MCP Filesystem; fall back to a hosted sheet plugin for speed if preferred. No heavy DB changes required initially; revisit DB integration later if needed.

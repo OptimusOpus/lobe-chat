@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  mcp-filesystem:
+    image: node:20-alpine
+    container_name: mcp-filesystem
+    ports:
+      - "8765:8765"
+    volumes:
+      - ../data/wellness:/data/wellness
+    working_dir: /app
+    command: sh -lc "npm i -g otak-mcp-filesystem && otak-mcp-filesystem-mcp --port 8765"
+    restart: unless-stopped
+
+# Notes:
+# - This starts a Streamable HTTP MCP Filesystem server at http://localhost:8765
+# - Data directory is mounted at ../data/wellness on the host
+# - In LobeChat, configure MCP endpoint to http://localhost:8765 and identifier `filesystem`
+
